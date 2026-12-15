@@ -90,10 +90,10 @@ foreach ($root as $duplication) {
     $secondLine = (string)$duplication->file[1]['line'];
 
     $firstMessage = "Found " . $duplicateLines . " duplicated lines in " . $secondPath;
-    annotateViolation('warning', relativePath($firstPath), $firstLine, $firstMessage, $colorize);
+    annotateViolation('warning', relativePath($firstPath), $firstLine, $firstMessage, $colorize, 0);
 
     $SecondMessage = "Found " . $duplicateLines . " duplicated lines in " . $firstPath;
-    annotateViolation('warning', relativePath($secondPath), $secondLine, $SecondMessage, $colorize);
+    annotateViolation('warning', relativePath($secondPath), $secondLine, $SecondMessage, $colorize, 0);
 }
 
 exit($exit);
@@ -101,11 +101,12 @@ exit($exit);
 /**
  * @param 'error'|'warning' $type
  * @param string $filename
- * @param int $line
+ * @param string $line
  * @param string $message
- * @param boolean $colorize
+ * @param string $colorize
+ * @param int $column
  */
-function annotateViolation($type, $filename, $line, $message, $colorize)
+function annotateViolation($type, $filename, $line, $message, $colorize, $column)
 {
     if ($colorize) {
         echo "\033[".($type==='error' ? '91' : '93')."m\n";
@@ -116,12 +117,12 @@ function annotateViolation($type, $filename, $line, $message, $colorize)
     }
 }
 
-function relativePath($path)
+function relativePath($path, $base)
 {
-    return str_replace(getcwd().'/', '', $path);
+    return str_replace($base.'/', '', $path);
 }
 
-function annotateType($type)
+function levelFor($type)
 {
     return in_array($type, ['error', 'failure']) ? 'error' : 'warning';
 }
