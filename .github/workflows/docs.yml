@@ -24,8 +24,12 @@ jobs:
 
       - name: Generate Docs
         run: |
-          cp cpd2pr cpd2pr.php
-          phpdoc run -f cpd2pr.php -f tests/DefautTest.php -t build/docs --cache-folder build/.cache
+          cp "$(command -v phpdoc)" /tmp/phpdoc.phar
+          php -d memory_limit=-1 -r '(new Phar("/tmp/phpdoc.phar"))->extractTo("/tmp/phpdoc-src");'
+          spec=/tmp/phpdoc-src/vendor/phpdocumentor/flyfinder/src/Specification/HasExtension.php
+          sed -i "s#return isset(\$value\['extension'\])#if (basename(\$value['path']) === 'cpd2pr') { return true; } return isset(\$value['extension'])#" "$spec"
+          php /tmp/phpdoc-src/bin/phpdoc run -f 'cpd2pr*' -f tests/DefautTest.php -t build/docs --cache-folder build/.cache
+          test -f build/docs/files/cpd2pr.html
 
       - name: Archive Docs
         run: tar -cf "build/docs-${{ github.event.pull_request.head.sha || github.sha }}.tar" -C build/docs .
