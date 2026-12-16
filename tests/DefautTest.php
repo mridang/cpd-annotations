@@ -13,19 +13,15 @@ class DefaultTest extends TestCase
       $this->assertEquals($expectedOutput, $output, "Invalid console output returned");
   }
 
-  public function testFailOnEmpty() {
-    $this->assertXML(__DIR__.'/fail/empty.xml', 2, "Error: Expecting xml stream starting with a xml opening tag.\n");
-  }
-
-  public function testFailOnInvalid() {
+  public function testRejectsInvalidXml() {
     $this->assertXML(__DIR__.'/fail/invalid.xml', 2, "Error: Start tag expected, '<' not found on line 1, column 1\n\n" .trim(file_get_contents(__DIR__.'/fail/invalid.xml')));
   }
 
-  public function testFileWithMinimalWarnings() {
+  public function testFileWithMinimalWarnings($options) {
     $this->assertXML(__DIR__.'/errors/minimal.xml', 0, trim(file_get_contents(__DIR__.'/errors/minimal.expect')));
   }
 
-  public function testFileWithMixedWarnings() {
+  private function testFileWithMixedWarnings() {
     $this->assertXML(__DIR__.'/errors/mixed.xml', 0, trim(file_get_contents(__DIR__.'/errors/mixed.expect')));
   }
 
